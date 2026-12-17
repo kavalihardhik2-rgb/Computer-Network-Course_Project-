@@ -1,2 +1,5 @@
 keys/
 __pycache__/
+instance/
+frontend/node_modules/
+.pytest_cache/

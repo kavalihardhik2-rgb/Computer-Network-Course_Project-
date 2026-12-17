@@ -7,6 +7,44 @@ Alice proves who she is with a challenge-response login and signs every message
 with RSA. An attacker ("Mallory") sits in the middle and tries to read, change,
 replay and forge messages. The simulation shows which attacks the signature stops.
 
+## Two versions in this repository
+
+| | Command-line simulation (original) | Web application (new) |
+|---|---|---|
+| Where | `*.py` in the root folder, unchanged | `webapp/` (Flask) and `frontend/` (React + Astryx) |
+| Signatures | Textbook RSA written from scratch, 1024-bit | RSA-PSS, 2048-bit, signed in the browser with WebCrypto |
+| Login | Signed nonce over TCP | Signed one-time challenge (60 s expiry), no passwords |
+| Mallory | TCP proxy: passive, tamper, replay | Simulated network: off, passive, intercept; tamper, replay, impersonation from a dashboard |
+| Run | `python demo.py` | `pip install -r requirements.txt` then `python -m webapp`, open http://localhost:5000 |
+
+### Run the web application
+
+```
+pip install -r requirements.txt
+python -m webapp
+```
+
+Open **http://localhost:5000** (use `localhost`, not the IP address: browsers only allow
+WebCrypto signing on `https://` pages or on `localhost`). The built frontend is already in
+`webapp/static`, so Node.js is only needed if you change the frontend
+(`cd frontend && npm install && npm run build`).
+
+For the demo, open three tabs. Each tab keeps its own login, so register a Sender (Alice),
+a Receiver (Bob) and an Attacker (Mallory), one per tab.
+
+### Run the tests
+
+```
+pip install -r requirements-dev.txt
+python -m playwright install chromium      # only for the browser test
+python -m pytest -v
+```
+
+More documentation is in [`docs/`](docs): project overview, system architecture, security
+design, API reference, development guide and the testing report.
+
+The sections below describe the original command-line simulation.
+
 ## 1. Objectives
 
 1. Implement a digital signature scheme (RSA + SHA-256) from first principles.
